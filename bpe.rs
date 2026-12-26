@@ -8,6 +8,35 @@ pub fn init_vocabulary() -> Vec<(usize, usize)> {
     vocabulary
 }
 
+// TODO: error handling
+pub fn save_vocabulary(path: &str, vocabulary: &[(usize, usize)]) -> Result<(), ()> {
+    let bytes = vocabulary
+        .iter()
+        .map(|x| [x.0.to_le_bytes(), x.1.to_le_bytes()])
+        .flatten()
+        .flatten()
+        .collect::<Vec<_>>();
+    std::fs::write(path, bytes).unwrap();
+    Ok(())
+}
+
+// TODO: error handling
+pub fn load_vocabulary(path: &str) -> Vec<(usize, usize)> {
+    use std::io::Read;
+    let mut fp = std::fs::File::open(path).unwrap();
+    let mut buffer = Vec::new();
+    fp.read_to_end(&mut buffer).unwrap();
+    buffer
+        .chunks(std::mem::size_of::<usize>() * 2)
+        .map(|x| {
+            let n = std::mem::size_of::<usize>();
+            let l = usize::from_le_bytes(x[0..n].try_into().unwrap());
+            let r = usize::from_le_bytes(x[n..n * 2].try_into().unwrap());
+            (l, r)
+        })
+        .collect::<Vec<(usize, usize)>>()
+}
+
 pub fn tokenize(text: &str, vocabulary: &mut Vec<(usize, usize)>) -> Vec<usize> {
     let mut tokens: Vec<usize> = text.bytes().map(|x| x as usize).collect();
     loop {

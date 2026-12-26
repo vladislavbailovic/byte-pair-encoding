@@ -28,7 +28,11 @@ fn main() {
         assert_eq!(tokens[i], tokens2[i]);
     }
 
-    dump_vocabulary(&vocabulary);
+    // dump_vocabulary(&vocabulary);
+
+    save_vocabulary("test.wat", &vocabulary);
+    let v2 = load_vocabulary("test.wat");
+    dump_vocabulary(&v2);
 }
 
 fn dump_vocabulary(vocabulary: &[(usize, usize)]) {
