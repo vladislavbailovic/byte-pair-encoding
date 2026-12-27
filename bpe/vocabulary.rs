@@ -1,4 +1,4 @@
-use std::collections::HashMap;
+use std::io::Read;
 
 pub fn init() -> Vec<(usize, usize)> {
     let mut vocabulary: Vec<(usize, usize)> = Default::default();
@@ -22,7 +22,6 @@ pub fn save(path: &str, vocabulary: &[(usize, usize)]) -> Result<(), ()> {
 
 // TODO: error handling
 pub fn load(path: &str) -> Vec<(usize, usize)> {
-    use std::io::Read;
     let mut fp = std::fs::File::open(path).unwrap();
     let mut buffer = Vec::new();
     fp.read_to_end(&mut buffer).unwrap();
