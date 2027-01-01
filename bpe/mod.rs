@@ -3,11 +3,23 @@ use std::collections::HashMap;
 pub mod vocabulary;
 
 pub fn tokenize(text: &str, vocabulary: &mut Vec<(usize, usize)>) -> Vec<usize> {
-    let mut tokens: Vec<usize> = text.bytes().map(|x| x as usize).collect();
+    tokenize_bytes(&text.bytes().collect::<Vec<_>>(), vocabulary)
+}
+
+pub fn tokenize_bytes(bytes: &[u8], vocabulary: &mut Vec<(usize, usize)>) -> Vec<usize> {
+    let mut tokens: Vec<usize> = bytes.into_iter().map(|x| *x as usize).collect();
+    let mut attempt = 0;
+    let mut now = std::time::Instant::now();
+    let limit = 100000;
+    let original = tokens.len();
     loop {
         if tokens.len() < 2 {
             break;
         }
+        if attempt > limit {
+            break;
+        }
+
         let mut freqs: HashMap<(usize, usize), i32> = Default::default();
         for i in 0..tokens.len() - 1 {
             let pair = (tokens[i], tokens[i + 1]);
@@ -37,6 +49,13 @@ pub fn tokenize(text: &str, vocabulary: &mut Vec<(usize, usize)>) -> Vec<usize> 
             tokens_out.clear();
         } else {
             break;
+        }
+        attempt += 1;
+        if attempt % 100 == 0 {
+            let compression = (1.0-(tokens.len() as f32 /original as f32))*100.0;
+            let elapsed_time = now.elapsed();
+            eprintln!("Attempt {}, tokens: {} (compression: {}%) - {}s", attempt, tokens.len(), compression, elapsed_time.as_secs_f32());
+            now = std::time::Instant::now();
         }
     }
     tokens
