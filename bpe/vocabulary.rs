@@ -2,7 +2,7 @@ use std::io::Read;
 
 pub fn init() -> Vec<(usize, usize)> {
     let mut vocabulary: Vec<(usize, usize)> = Default::default();
-    for i in 0..255 {
+    for i in 0..=255 {
         vocabulary.push((i, 0));
     }
     vocabulary
