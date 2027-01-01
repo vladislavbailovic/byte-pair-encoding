@@ -52,9 +52,15 @@ pub fn tokenize_bytes(bytes: &[u8], vocabulary: &mut Vec<(usize, usize)>) -> Vec
         }
         attempt += 1;
         if attempt % 100 == 0 {
-            let compression = (1.0-(tokens.len() as f32 /original as f32))*100.0;
+            let compression = (1.0 - (tokens.len() as f32 / original as f32)) * 100.0;
             let elapsed_time = now.elapsed();
-            eprintln!("Attempt {}, tokens: {} (compression: {}%) - {}s", attempt, tokens.len(), compression, elapsed_time.as_secs_f32());
+            eprintln!(
+                "Attempt {}, tokens: {} (compression: {}%) - {}s",
+                attempt,
+                tokens.len(),
+                compression,
+                elapsed_time.as_secs_f32()
+            );
             now = std::time::Instant::now();
         }
     }

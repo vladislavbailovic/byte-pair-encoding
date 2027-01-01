@@ -73,7 +73,13 @@ fn main2() {
     idx += 1;
 
     let data = &buffer[idx..];
-    println!("Loaded image: {}x{}, {}: {}b", width, height, depth, data.len());
+    println!(
+        "Loaded image: {}x{}, {}: {}b",
+        width,
+        height,
+        depth,
+        data.len()
+    );
 
     let mut vocabulary = vocabulary::init();
     let tokens = tokenize_bytes(data, &mut vocabulary);
@@ -114,18 +120,6 @@ fn main() {
     vocabulary::save("data/test.tbl", &vocabulary);
     let v2 = vocabulary::load("data/test.tbl");
     dump_vocabulary(&v2);
-}
-
-fn dump_vocabulary_bytes(vocabulary: &[(usize, usize)]) {
-    for i in 0..vocabulary.len() {
-        let pair = vocabulary[i];
-        if pair.0 != i || pair.1 != 0 {
-            let bytes = decode(&[pair.0, pair.1], vocabulary);
-            if bytes.len() > 2 {
-                println!("{}: [{}] ({})", i, bytes.iter().map(|x| format!("0x{:02x}", x)).collect::<Vec<_>>().join(" "), bytes.len());
-            }
-        }
-    }
 }
 
 fn dump_vocabulary(vocabulary: &[(usize, usize)]) {

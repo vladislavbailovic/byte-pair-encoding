@@ -24,13 +24,14 @@ pub fn save(path: &str, vocabulary: &[(usize, usize)]) -> Result<(), ()> {
 pub fn load(path: &str) -> Vec<(usize, usize)> {
     let mut fp = std::fs::File::open(path).unwrap();
     let mut buffer = Vec::new();
-    fp.read_to_end(&mut buffer).unwrap();
+    fp.read_to_end(&mut buffer)
+        .expect("loading the raw file data");
     buffer
         .chunks(std::mem::size_of::<usize>() * 2)
         .map(|x| {
             let n = std::mem::size_of::<usize>();
-            let l = usize::from_le_bytes(x[0..n].try_into().unwrap());
-            let r = usize::from_le_bytes(x[n..n * 2].try_into().unwrap());
+            let l = usize::from_le_bytes(x[0..n].try_into().expect("pasing left"));
+            let r = usize::from_le_bytes(x[n..n * 2].try_into().expect("parsing right"));
             (l, r)
         })
         .collect::<Vec<(usize, usize)>>()
