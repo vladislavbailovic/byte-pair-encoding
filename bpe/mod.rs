@@ -7,7 +7,7 @@ pub fn tokenize(text: &str, vocabulary: &mut Vec<(usize, usize)>) -> Vec<usize> 
 }
 
 pub fn tokenize_bytes(bytes: &[u8], vocabulary: &mut Vec<(usize, usize)>) -> Vec<usize> {
-    let mut tokens: Vec<usize> = bytes.into_iter().map(|x| *x as usize).collect();
+    let mut tokens: Vec<usize> = bytes.iter().map(|x| *x as usize).collect();
     let mut attempt = 0;
     let mut now = std::time::Instant::now();
     let limit = 100000;
@@ -67,8 +67,8 @@ pub fn tokenize_bytes(bytes: &[u8], vocabulary: &mut Vec<(usize, usize)>) -> Vec
     tokens
 }
 
-pub fn encode(text: &str, vocabulary: &[(usize, usize)]) -> Vec<usize> {
-    let mut tokens: Vec<usize> = text.bytes().map(|x| x as usize).collect();
+pub fn encode(text: &[u8], vocabulary: &[(usize, usize)]) -> Vec<usize> {
+    let mut tokens: Vec<usize> = text.iter().map(|x| *x as usize).collect();
 
     for (token_idx, token) in vocabulary.iter().enumerate() {
         let mut tokens_out: Vec<usize> = Vec::with_capacity(tokens.len());
@@ -87,6 +87,10 @@ pub fn encode(text: &str, vocabulary: &[(usize, usize)]) -> Vec<usize> {
     }
 
     tokens
+}
+
+pub fn encode_string(text: &str, vocabulary: &[(usize, usize)]) -> Vec<usize> {
+    encode(text.as_bytes(), vocabulary)
 }
 
 pub fn decode(tokens_in: &[usize], vocabulary: &[(usize, usize)]) -> Vec<u8> {
@@ -129,7 +133,7 @@ pub fn decode(tokens_in: &[usize], vocabulary: &[(usize, usize)]) -> Vec<u8> {
 
 pub fn decode_string(tokens_in: &[usize], vocabulary: &[(usize, usize)]) -> String {
     let tokens = decode(tokens_in, vocabulary);
-    String::from_utf8(tokens.iter().map(|x| *x as u8).collect()).unwrap_or_else(|_| {
+    String::from_utf8(tokens.iter().map(|x| *x).collect()).unwrap_or_else(|_| {
         tokens
             .iter()
             .map(|x| format!("0x{:02x}", x))

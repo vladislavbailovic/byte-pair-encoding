@@ -1,25 +1,39 @@
 use rand;
 use std::io::Read;
+use std::io::{BufWriter, Write};
 
 mod bpe;
 use bpe::*;
 
 // TODO: error handling
 pub fn main() {
-    use std::io::{BufWriter, Write};
-    let vocabulary = vocabulary::load("data/ppm.tbl");
+    let mut args = std::env::args();
 
-    let width = 300;
-    let height = 187;
-    let depth = 255;
-    let limit = width * height * 3;
+    let input = if let Some(input) = args.nth(1) {
+        input
+    } else {
+        eprintln!("Usage: program <INPUT> [OUTPUT]");
+        std::process::exit(1);
+    };
 
-    let file = std::fs::File::create("out.ppm").unwrap();
-    let mut writer = BufWriter::new(file);
+    let mut limit = 100;
 
-    writer
-        .write_all(&format!("P6 {width} {height} {depth} ").as_bytes())
-        .unwrap();
+    let mut writer: Box<dyn Write> = if let Some(output) = args.next() {
+        let width = 300;
+        let height = 187;
+        let depth = 255;
+        limit = width * height * 3;
+
+        let file = std::fs::File::create(output).unwrap();
+        let mut writer = BufWriter::new(file);
+        writer
+            .write_all(format!("P6 {width} {height} {depth} ").as_bytes())
+            .unwrap();
+        Box::new(writer)
+    } else {
+        Box::new(BufWriter::new(std::io::stdout()))
+    };
+    let vocabulary = vocabulary::load(&input);
 
     let mut cursor = 0;
     loop {
@@ -50,9 +64,9 @@ fn find_next(current: usize, vocabulary: &[(usize, usize)]) -> Option<Vec<u8>> {
             next.push(pair.1);
         }
     }
-    if next.len() > 0 {
+    if !next.is_empty() {
         let index = (rand::random::<f32>() * next.len() as f32) as usize;
-        let token = decode(&[vocabulary[index].0, vocabulary[index].1], &vocabulary);
+        let token = decode(&[vocabulary[index].0, vocabulary[index].1], vocabulary);
         return Some(token);
     }
     None
