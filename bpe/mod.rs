@@ -94,18 +94,27 @@ pub fn decode(tokens_in: &[usize], vocabulary: &[(usize, usize)]) -> Vec<u8> {
     for i in tokens_in {
         tokens.push(*i);
     }
+    // println!("> {:?}", tokens);
     let mut tokens_out: Vec<usize> = Vec::with_capacity(tokens.len());
 
     let mut done: bool;
     loop {
+        // println!("\t> {:?}", tokens);
         done = true;
         for i in &tokens {
+            if *i == 0 {
+                continue;
+            }
             let pair = vocabulary[*i];
+            // println!("\t\t{}: {:?}", i, pair);
             if pair.0 == *i && pair.1 == 0 {
+                // println!("\t\t\tpushed {} ({})", pair.0, pair.0 as u8 as char);
                 tokens_out.push(pair.0);
             } else {
                 tokens_out.push(pair.0);
+                // println!("\t\t\tpushed {}", pair.0);
                 tokens_out.push(pair.1);
+                // println!("\t\t\tpushed {}", pair.1);
                 done = false;
             }
         }
